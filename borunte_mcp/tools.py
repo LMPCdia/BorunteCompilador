@@ -471,6 +471,18 @@ def _only_proc(sources: pf.ProgramSources, proc: str) -> pf.ProgramSources:
     return _replace(sources, src="\n".join(keep) + "\n")
 
 
+def _inputs_to_points(inputs: dict | None) -> dict[int, bool]:
+    """Nombres de entrada ('X032') -> número de punto del pad (X032 no es 32: lo mapea
+    io_point). Un número suelto se usa tal cual."""
+    from compiler.pad_codegen import io_point
+
+    out: dict[int, bool] = {}
+    for k, v in (inputs or {}).items():
+        key = str(k).strip().upper()
+        out[io_point(key, "X") if key[:1] == "X" else int(re.sub(r"\D", "", key))] = bool(v)
+    return out
+
+
 def simulate(program_path: str, cell_path: str = "", proc: str = "",
              inputs: dict[str, bool] | None = None, collisions: bool = False,
              max_issues: int = 40) -> dict:
@@ -492,8 +504,7 @@ def simulate(program_path: str, cell_path: str = "", proc: str = "",
             backup, _w = pf.compile_pad(sources, PadOptions(allow_unverified=True))
         except CompileError as e:
             raise ToolError(f"No compila: {e}") from None
-    ins = {int(re.sub(r"\D", "", k)): bool(v) for k, v in (inputs or {}).items()}
-    result = run(backup, model, ins, tools=cell.tools, frames=cell.frames)
+    result = run(backup, model, _inputs_to_points(inputs), tools=cell.tools, frames=cell.frames)
     notes = []
     if collisions:
         from sim.check import check_collisions

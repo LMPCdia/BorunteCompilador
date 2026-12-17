@@ -150,6 +150,30 @@ def test_mirror_out_of_reach_writes_nothing(program, tmp_path):
     assert not (tmp_path / "prueba_espejo.src").exists()
 
 
+def test_simulate_honors_input_branching(tmp_path):
+    from compiler.pad_codegen import io_point
+
+    # 'X030' es el punto que diga io_point, NO 30 (el bug que tenía la herramienta).
+    assert tools._inputs_to_points({"X030": True}) == {io_point("X030", "X"): True}
+
+    src = tmp_path / "ramas.src"
+    src.write_text(
+        "PROC A()\n    MOVEJ inicio SPEED 20\nENDPROC\n"
+        "PROC B()\n    MOVEJ inicio SPEED 20\n    MOVEJ inicio SPEED 20\n    MOVEJ inicio SPEED 20\nENDPROC\n\n"
+        "IF X030 == 1 GOTO usarB\n"
+        "A() THEN GOTO fin\n"
+        "LABEL usarB 1\n"
+        "B() THEN GOTO fin\n"
+        "LABEL fin 0\n", encoding="utf-8")
+    (tmp_path / "ramas.dat").write_text(f"POINT inicio = JOINT({fmt(Q_START)})\n", encoding="utf-8")
+    cell = str(tmp_path / "c.cell.json")
+    tools.cell_set_tool(cell, 2, [0, 0, 0, 0, 0, 0])
+
+    apagada = tools.simulate(str(src), cell)                         # X030 off -> A
+    encendida = tools.simulate(str(src), cell, inputs={"X030": True})  # X030 on  -> B
+    assert encendida["moves"] > apagada["moves"]
+
+
 def test_server_registers_the_tools():
     server = pytest.importorskip("borunte_mcp.server")
     names = {t.name for t in asyncio.run(server.server.list_tools())}
