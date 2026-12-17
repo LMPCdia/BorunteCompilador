@@ -11,7 +11,7 @@ pendant por pendrive, y lo ejecuta el controlador del robot solo. LEER
 PRIMERO: `docs/ARCHITECTURE.md`, después `docs/LENGUAJE.md` (la guía del
 lenguaje, sus ejemplos los compila un test), `docs/PAD_FORMAT.md`,
 `docs/INSTRUCTION_SET.md`, `docs/MODBUS_REGISTER_MAP.md`, `docs/SIMULATION.md`,
-`docs/FRESADO.md`.
+`docs/FRESADO.md`, `docs/MCP.md`.
 
 **Ya no hay PLC.** Hasta octubre 2026 el plan era una VM en ladder sobre un
 Coolmay CX3G; se descartó y se borró ese código (`comms/plc_client.py`,
@@ -45,8 +45,8 @@ respaldo real; la lógica se prueba contra `comms/robot_simulator.py`.
 6. **No agregues dependencias nuevas sin decirlo explícitamente en tu
    resumen final.** El stack es: `lark` (parser), `pymodbus` (Modbus),
    `PySide6` (GUI y 3D con Qt3D), `gmsh` (lectura de STEP), `python-fcl` +
-   `numpy` (choques del simulador), `pytest` (tests). Cualquier librería nueva debe
-   justificarse.
+   `numpy` (choques del simulador), `mcp` (servidor MCP, solo `borunte_mcp/`),
+   `pytest` (tests). Cualquier librería nueva debe justificarse.
 
 ## Estado actual (ver también README.md, que puede estar más actualizado)
 
@@ -93,6 +93,10 @@ respaldo real; la lógica se prueba contra `comms/robot_simulator.py`.
 - **`sim/cam.py`** + `gui/cam_panel.py`: fresado. Pieza CAD + área 2D -> mapa de
   alturas -> pasadas apoyando la fresa -> programa `.src`/`.dat` normal. Sin
   cambios en el formato del pad. Ver `docs/FRESADO.md`.
+- **`borunte_mcp/`**: servidor MCP (stdio, registrado en `.mcp.json`) con el
+  compilador, el pad y el simulador como herramientas: importar, leer/editar
+  puntos y texto (rechaza lo que no compila, copia en `.mcp_bak/`), simular,
+  exportar y `mirror_proc` (una función a la otra mesa). Ver `docs/MCP.md`.
 - **GUI** (`gui/`): "Exportar para el pad" (Ctrl+E) + pestaña "Pad" con el
   listado; compilar/ejecutar en la VM; digitalizar puntos.
 - **`packaging/`** + `.github/workflows/build-exe.yml`: `.exe` de un solo

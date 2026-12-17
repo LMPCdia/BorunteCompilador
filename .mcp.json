@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "borunte-dsl": {
+      "command": "venv/Scripts/python.exe",
+      "args": ["-m", "borunte_mcp"]
+    }
+  }
+}

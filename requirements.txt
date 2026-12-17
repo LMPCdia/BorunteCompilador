@@ -7,5 +7,8 @@ gmsh>=4.11
 # Choques del robot contra las piezas de la celda (FCL compilada; trae numpy).
 # Ver sim/collision.py. Sin ella el simulador anda igual, sin buscar choques.
 python-fcl>=0.7
+# Servidor MCP (borunte_mcp/): el compilador y el simulador como herramientas para
+# Claude Code. Solo lo usa `python -m borunte_mcp`; la app y el .exe no lo importan.
+mcp>=2.3
 pytest>=8.0
 pytest-qt>=4.4  # opcional, no usado todavía pero útil si se amplían los tests de GUI

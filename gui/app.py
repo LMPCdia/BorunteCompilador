@@ -271,6 +271,14 @@ def main() -> None:
     install_error_dialog()
     window = MainWindow()
     window.show()
+    # Un archivo en la línea de comandos se abre al arrancar:
+    # `python -m gui.app programa.src` (o su .dat, o un .krlb).
+    from pathlib import Path
+
+    for arg in sys.argv[1:]:
+        if not arg.startswith("-") and Path(arg).exists():
+            window.open_program(arg)
+            break
     sys.exit(app.exec())
 
 
