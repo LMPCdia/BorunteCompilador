@@ -1302,6 +1302,7 @@ COMMENT "PROGRAMA REALIZADO POR DEFYMOTION ROBOTICA INDUSTRIAL"
 COMMENT "Programado por Lautaro Morel Penco"
 CMD STOP
 HOME()
+IF X032 == 1 GOTO MesaDer ;mesa derecha (CONFIRMAR entrada real) - por ahora solo GRANDE
 IF X030 == 1 GOTO Reja80
 IF X031 == 1 GOTO Reja110
 MesaIzqReja1M() THEN GOTO Salida
@@ -1309,5 +1310,7 @@ LABEL Reja80 1
 MesaIzqReja_90M() THEN GOTO Salida
 LABEL Reja110 2
 MesaIzqRejaGRANDE() THEN GOTO Salida
+LABEL MesaDer 3
+MesaDerRejaGRANDE() THEN GOTO Salida
 LABEL Salida 0
 HOME()

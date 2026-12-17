@@ -7,3 +7,6 @@ venv/
 .DS_Store
 build/
 dist/
+
+# Copias de seguridad del servidor MCP (borunte_mcp)
+.mcp_bak/
