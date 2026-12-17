@@ -149,11 +149,6 @@ class ReferenceVM:
             else:
                 raise VmError(f"Opcode desconocido: {instr.opcode!r} en PC={pc}")
 
-    def call_proc(self, name: str) -> None:
-        if name not in self.program.proc_addresses:
-            raise VmError(f"Procedimiento no encontrado: {name!r}")
-        self.run_from(self.program.proc_addresses[name])
-
     # -- ejecución de instrucciones que hablan con el robot -----------------
 
     def _exec_move(self, instr, linear: bool) -> None:

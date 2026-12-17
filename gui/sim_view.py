@@ -265,7 +265,6 @@ class SimView(QWidget):
         self.layout_data = Layout()
         self.layout_path: Path | None = None
         self.backup: PadBackup | None = None      # respaldo abierto (None = editor)
-        self.backup_path: Path | None = None
         self.result: SimResult | None = None
         self.collisions: collision.CollisionReport | None = None
         self.curves: MotionCurves | None = None
@@ -955,7 +954,6 @@ class SimView(QWidget):
         except Exception as e:  # noqa: BLE001 — zip roto, otro formato, etc.
             self._report("error", f"No se pudo abrir el respaldo: {e}")
             return False
-        self.backup_path = Path(path)
         self.source_label.setText(f"Programa: {self.backup.name} (respaldo del pad)")
         self.use_editor_btn.setEnabled(True)
         self._refresh_inputs(self.backup)
@@ -967,7 +965,6 @@ class SimView(QWidget):
 
     def use_editor(self) -> None:
         self.backup = None
-        self.backup_path = None
         try:
             self._refresh_inputs(self._compile_pad(PadOptions(allow_unverified=True))[0])
         except Exception:  # noqa: BLE001 — si el editor no compila, se ve al simular
@@ -1152,7 +1149,7 @@ class SimView(QWidget):
     def _on_cam_program(self, sources: ProgramSources) -> bool:
         if not self._load_program(sources):
             return False
-        self.backup = self.backup_path = None      # simular el programa nuevo, no un respaldo
+        self.backup = None      # simular el programa nuevo, no un respaldo
         self._mark_stale("se generó el programa de fresado")
         return True
 

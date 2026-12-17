@@ -21,7 +21,6 @@ simplemente no navega.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QTreeWidget, QTreeWidgetItem
@@ -44,13 +43,6 @@ _DECL_PATTERNS = {
     "timer": re.compile(r"^\s*TIMER\s+([A-Za-z_]\w*)\s*="),
     "proc": re.compile(r"^\s*PROC\s+([A-Za-z_]\w*)\s*\("),
 }
-
-
-@dataclass(frozen=True)
-class Declaration:
-    kind: str
-    name: str
-    line: int  # 1-based, como las muestra un editor
 
 
 def find_declarations(source: str) -> dict[tuple[str, str], int]:

@@ -154,7 +154,6 @@ class DslSyntaxHighlighter(QSyntaxHighlighter):
                 else QColor("#ffffff")
             )
             palette = choose_palette(base)
-        self.palette_used = palette
         self._rules: list[tuple[QRegularExpression, QTextCharFormat]] = []
         self._build_rules(palette)
 
