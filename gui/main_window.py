@@ -61,7 +61,7 @@ from gui.vm_worker import VmWorker
 from gui.work_fields import WorkFieldsPanel, field_by_key
 from pad.listing import list_backup
 from runtime.bytecode import Program
-from runtime.plc_io_simulator import PlcIoSimulator
+from runtime.io_simulator import IoSimulator
 
 EXAMPLE_PROGRAM = """; Programa de ejemplo: un cordón de soldadura de 300 mm
 ; MOVEJ va a puntos JOINT (ángulos de eje) y MOVEL a puntos WORLD (X,Y,Z,U,V,W).
@@ -108,7 +108,7 @@ class MainWindow(QMainWindow):
         self._program: Program | None = None
         # Archivo abierto/guardado: de ahí sale el nombre del programa en el pad.
         self._current_path: Path | None = None
-        self._plc_io = PlcIoSimulator()
+        self._io_sim = IoSimulator()
         self._thread: QThread | None = None
         self._worker: VmWorker | None = None
         # Los puntos digitalizados viven APARTE de program.points: recompilar
@@ -821,7 +821,7 @@ class MainWindow(QMainWindow):
         assert robot is not None
 
         self._thread = QThread()
-        self._worker = VmWorker(self._program, robot, self._plc_io)
+        self._worker = VmWorker(self._program, robot, self._io_sim)
         self._worker.moveToThread(self._thread)
 
         self._thread.started.connect(self._worker.run)

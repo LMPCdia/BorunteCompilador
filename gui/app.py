@@ -113,7 +113,7 @@ def _self_test() -> int:
         from comms.robot_client import BorunteRobotClient
         from comms.robot_simulator import SimulatedBorunteRobot
         from compiler.codegen import compile_source
-        from runtime.plc_io_simulator import PlcIoSimulator
+        from runtime.io_simulator import IoSimulator
         from runtime.vm import ReferenceVM
 
         chico = compile_source(
@@ -121,9 +121,9 @@ def _self_test() -> int:
         )
         robot = BorunteRobotClient(host="sim", client=SimulatedBorunteRobot(0.01))
         robot.connect()
-        plc_io = PlcIoSimulator()
-        ReferenceVM(chico, robot, plc_io).run_from(0)
-        assert plc_io.read_output(10) is True, "la VM no ejecutó el programa"
+        io_sim = IoSimulator()
+        ReferenceVM(chico, robot, io_sim).run_from(0)
+        assert io_sim.read_output(10) is True, "la VM no ejecutó el programa"
 
     paso("ejecutar un programa en la VM de referencia", ejecutar_programa_chico)
 

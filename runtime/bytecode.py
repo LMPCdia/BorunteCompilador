@@ -36,8 +36,8 @@ END = "END"
 #
 # Hasta la v0.2 estos números vivían SOLO en la documentación: el compiler y la
 # VM de referencia trabajan con los nombres (strings), que es más legible para
-# debug. Los números se usaban para cargar el bytecode en el PLC (descartado);
-# quedan como identificadores estables. Si agregás un opcode, agregalo también
+# debug. Los números quedan como identificadores estables de cada opcode (son los
+# de docs/INSTRUCTION_SET.md). Si agregás un opcode, agregalo también
 # acá y en docs/INSTRUCTION_SET.md.
 OPCODE_NUMBERS: dict[str, int] = {
     NOP: 0x00,

@@ -173,7 +173,7 @@ pad/         backup.py (leer/escribir HCBackupRobot_*.zip), listing.py
              (listado legible), template.fnc
 comms/       robot_client.py (Modbus del robot), robot_simulator.py +
              fake_modbus.py (para probar sin hardware)
-runtime/     bytecode.py, vm.py (VM de referencia), plc_io_simulator.py (E/S
+runtime/     bytecode.py, vm.py (VM de referencia), io_simulator.py (E/S
              simuladas)
 gui/         main_window.py + paneles, vm_worker.py, app.py (--self-test)
 packaging/   spec de PyInstaller, build_exe.ps1, datafiles.py

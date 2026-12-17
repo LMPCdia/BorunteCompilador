@@ -20,7 +20,7 @@ from gui.message_window import MessageWindow, Severity
 from gui.project_tree import ROLE_LINE, ROLE_PROPERTIES, ProjectTree, find_declarations
 from gui.properties_panel import PropertiesPanel
 from gui.work_fields import WORK_FIELDS, WorkFieldsPanel, field_by_key
-from runtime.plc_io_simulator import PlcIoSimulator
+from runtime.io_simulator import IoSimulator
 from runtime.vm import ReferenceVM
 
 PROGRAMA = """POINT p_home = WORLD(0.0, 500.0, 300.0, 0.0, 0.0, 0.0)
@@ -356,7 +356,7 @@ def _vm(program):
     sim = SimulatedBorunteRobot(move_duration_s=0.01)
     robot = BorunteRobotClient(host="fake", client=sim)
     robot.connect()
-    return ReferenceVM(program, robot, PlcIoSimulator())
+    return ReferenceVM(program, robot, IoSimulator())
 
 
 def test_request_stop_before_running_stops_immediately():
@@ -372,8 +372,8 @@ def test_stopped_program_does_not_finish_its_outputs():
     vm = _vm(program)
     vm.request_stop()
     vm.run_from(0)
-    assert vm.plc_io.read_output(10) is False
-    assert vm.plc_io.read_output(11) is False
+    assert vm.io_sim.read_output(10) is False
+    assert vm.io_sim.read_output(11) is False
 
 
 def test_a_program_that_is_not_stopped_reports_no_stop():
@@ -381,7 +381,7 @@ def test_a_program_that_is_not_stopped_reports_no_stop():
     vm = _vm(program)
     vm.run_from(0)
     assert vm.stopped_by_request is False
-    assert vm.plc_io.read_output(10) is True
+    assert vm.io_sim.read_output(10) is True
 
 
 def test_stop_action_is_disabled_when_nothing_is_running(app):

@@ -1,6 +1,6 @@
 """
 VM de referencia: ejecuta un Program (runtime/bytecode.py) contra un
-BorunteRobotClient (real o simulado) y un PlcIoSimulator.
+BorunteRobotClient (real o simulado) y un IoSimulator.
 
 Sirve para probar un programa en la PC (contra el simulador) antes de
 exportarlo al pad con compiler/pad_codegen.py. En producción el programa lo
@@ -32,7 +32,7 @@ from runtime.bytecode import (
     WAIT_TIME,
     Program,
 )
-from runtime.plc_io_simulator import PlcIoSimulator
+from runtime.io_simulator import IoSimulator
 
 
 class VmError(Exception):
@@ -53,12 +53,12 @@ class ReferenceVM:
         self,
         program: Program,
         robot: BorunteRobotClient,
-        plc_io: PlcIoSimulator,
+        io_sim: IoSimulator,
         max_steps: int = 100_000,
     ) -> None:
         self.program = program
         self.robot = robot
-        self.plc_io = plc_io
+        self.io_sim = io_sim
         self.max_steps = max_steps
         self.variables: dict[int, float] = {}
         self.call_stack: list[int] = []
@@ -109,7 +109,7 @@ class ReferenceVM:
                 self._exec_wait_in(instr)
                 pc += 1
             elif instr.opcode == SET_OUT:
-                self.plc_io.set_output(instr.a, bool(instr.b))
+                self.io_sim.set_output(instr.a, bool(instr.b))
                 pc += 1
             elif instr.opcode == WAIT_TIME:
                 import time
@@ -167,6 +167,6 @@ class ReferenceVM:
     def _exec_wait_in(self, instr) -> None:
         number = instr.a
         timeout_ms = instr.b
-        ok = self.plc_io.wait_input(number, timeout_s=timeout_ms / 1000.0 if timeout_ms else 3600)
+        ok = self.io_sim.wait_input(number, timeout_s=timeout_ms / 1000.0 if timeout_ms else 3600)
         if not ok:
             raise VmError(f"Timeout esperando entrada {number}")

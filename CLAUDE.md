@@ -163,7 +163,6 @@ hace falta leer los ejes (`read_axis_position()`) y escribir `JOINT(...)`.
 
 - Persistencia de puntos digitalizados (JSON en la PC).
 - Recordar la disposición de los paneles (`QMainWindow.saveState`).
-- Renombrar `runtime/plc_io_simulator.py` (resto del PLC).
 
 ### Completadas
 

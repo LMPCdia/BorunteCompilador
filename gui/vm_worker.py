@@ -10,7 +10,7 @@ from PySide6.QtCore import QObject, Signal
 
 from comms.robot_client import BorunteRobotClient
 from runtime.bytecode import Program
-from runtime.plc_io_simulator import PlcIoSimulator
+from runtime.io_simulator import IoSimulator
 from runtime.vm import ReferenceVM, VmError
 
 
@@ -18,15 +18,15 @@ class VmWorker(QObject):
     log_line = Signal(str)
     finished = Signal(bool, str)  # (éxito, mensaje)
 
-    def __init__(self, program: Program, robot: BorunteRobotClient, plc_io: PlcIoSimulator) -> None:
+    def __init__(self, program: Program, robot: BorunteRobotClient, io_sim: IoSimulator) -> None:
         super().__init__()
         self.program = program
         self.robot = robot
-        self.plc_io = plc_io
+        self.io_sim = io_sim
         self._vm: ReferenceVM | None = None
 
     def run(self) -> None:
-        vm = ReferenceVM(self.program, self.robot, self.plc_io)
+        vm = ReferenceVM(self.program, self.robot, self.io_sim)
         self._vm = vm
 
         original_log = vm.trace.log

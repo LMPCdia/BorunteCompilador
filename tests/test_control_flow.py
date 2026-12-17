@@ -22,7 +22,7 @@ from runtime.bytecode import (
     JUMP_IF_VAR_NEQ_VAR,
     SET_VAR,
 )
-from runtime.plc_io_simulator import PlcIoSimulator
+from runtime.io_simulator import IoSimulator
 from runtime.vm import ReferenceVM
 
 
@@ -30,8 +30,8 @@ def _make_vm(program):
     sim = SimulatedBorunteRobot(move_duration_s=0.02)
     robot = BorunteRobotClient(host="fake", client=sim)
     robot.connect()
-    plc_io = PlcIoSimulator()
-    return ReferenceVM(program, robot, plc_io), plc_io
+    io_sim = IoSimulator()
+    return ReferenceVM(program, robot, io_sim), io_sim
 
 
 def test_if_then_branch_taken():
@@ -43,10 +43,10 @@ SET_OUT(Y11, ON)
 ENDIF
 """
     program = compile_source(src)
-    vm, plc_io = _make_vm(program)
+    vm, io_sim = _make_vm(program)
     vm.run_from(0)
-    assert plc_io.read_output(10) is True
-    assert plc_io.read_output(11) is False
+    assert io_sim.read_output(10) is True
+    assert io_sim.read_output(11) is False
 
 
 def test_if_else_branch_taken():
@@ -58,10 +58,10 @@ SET_OUT(Y11, ON)
 ENDIF
 """
     program = compile_source(src)
-    vm, plc_io = _make_vm(program)
+    vm, io_sim = _make_vm(program)
     vm.run_from(0)
-    assert plc_io.read_output(10) is False
-    assert plc_io.read_output(11) is True
+    assert io_sim.read_output(10) is False
+    assert io_sim.read_output(11) is True
 
 
 def test_if_without_else():
@@ -72,10 +72,10 @@ ENDIF
 SET_OUT(Y12, ON)
 """
     program = compile_source(src)
-    vm, plc_io = _make_vm(program)
+    vm, io_sim = _make_vm(program)
     vm.run_from(0)
-    assert plc_io.read_output(10) is False
-    assert plc_io.read_output(12) is True  # el código después del IF se ejecuta igual
+    assert io_sim.read_output(10) is False
+    assert io_sim.read_output(12) is True  # el código después del IF se ejecuta igual
 
 
 # --- IF con VAR == VAR (opcode 0x0E, agregado en el contrato v0.2) ----------
@@ -92,10 +92,10 @@ ENDIF
 """
     program = compile_source(src)
     assert any(i.opcode == JUMP_IF_VAR_NEQ_VAR for i in program.instructions)
-    vm, plc_io = _make_vm(program)
+    vm, io_sim = _make_vm(program)
     vm.run_from(0)
-    assert plc_io.read_output(10) is True
-    assert plc_io.read_output(11) is False
+    assert io_sim.read_output(10) is True
+    assert io_sim.read_output(11) is False
 
 
 def test_if_var_eq_var_false_branch():
@@ -108,10 +108,10 @@ SET_OUT(Y11, ON)
 ENDIF
 """
     program = compile_source(src)
-    vm, plc_io = _make_vm(program)
+    vm, io_sim = _make_vm(program)
     vm.run_from(0)
-    assert plc_io.read_output(10) is False
-    assert plc_io.read_output(11) is True
+    assert io_sim.read_output(10) is False
+    assert io_sim.read_output(11) is True
 
 
 def test_if_var_eq_var_uses_the_two_var_opcode_not_the_const_one():
@@ -162,16 +162,16 @@ saludar()
 SET_OUT(Y22, ON)
 """
     program = compile_source(src)
-    vm, plc_io = _make_vm(program)
+    vm, io_sim = _make_vm(program)
     vm.run_from(0)
     # las 3 salidas se activaron: la de antes del CALL, la de dentro del
     # PROC (llamado), y la de después del CALL
-    assert plc_io.read_output(20) is True
-    assert plc_io.read_output(21) is True
-    assert plc_io.read_output(22) is True
+    assert io_sim.read_output(20) is True
+    assert io_sim.read_output(21) is True
+    assert io_sim.read_output(22) is True
     # y el orden real de ejecución fue 21 -> 20 -> 22 (el cuerpo del PROC
     # se saltea en la pasada lineal y solo corre cuando se lo llama)
-    order = [num for (_, num, state) in plc_io.output_log]
+    order = [num for (_, num, state) in io_sim.output_log]
     assert order == [21, 20, 22]
 
 
@@ -191,10 +191,10 @@ SET_OUT(Y31, ON)
 ENDPROC
 """
     program = compile_source(src)
-    vm, plc_io = _make_vm(program)
+    vm, io_sim = _make_vm(program)
     vm.run_from(0)
-    assert plc_io.read_output(30) is True
-    assert plc_io.read_output(31) is True
+    assert io_sim.read_output(30) is True
+    assert io_sim.read_output(31) is True
 
 
 # --- Calling convention de PROC (slots fijos, contrato v0.2) -----------------
@@ -279,10 +279,10 @@ ENDPROC
 decidir(2)
 """
     program = compile_source(src)
-    vm, plc_io = _make_vm(program)
+    vm, io_sim = _make_vm(program)
     vm.run_from(0)
-    assert plc_io.read_output(21) is True
-    assert plc_io.read_output(22) is False
+    assert io_sim.read_output(21) is True
+    assert io_sim.read_output(22) is False
 
 
 def test_proc_two_calls_with_different_args_take_different_branches():
@@ -298,11 +298,11 @@ decidir(1)
 decidir(2)
 """
     program = compile_source(src)
-    vm, plc_io = _make_vm(program)
+    vm, io_sim = _make_vm(program)
     vm.run_from(0)
     # las dos llamadas corrieron el mismo cuerpo con valores distintos
-    assert plc_io.read_output(31) is True
-    assert plc_io.read_output(32) is True
+    assert io_sim.read_output(31) is True
+    assert io_sim.read_output(32) is True
 
 
 def test_proc_params_are_by_value():
@@ -333,9 +333,9 @@ ENDIF
 ENDPROC
 """
     program = compile_source(src)
-    vm, plc_io = _make_vm(program)
+    vm, io_sim = _make_vm(program)
     vm.run_from(0)
-    assert plc_io.read_output(41) is True
+    assert io_sim.read_output(41) is True
 
 
 def test_proc_arity_mismatch_too_few_args():
@@ -431,9 +431,9 @@ SET_OUT(Y50, ON)
 ENDIF
 """
     program = compile_source(src)
-    vm, plc_io = _make_vm(program)
+    vm, io_sim = _make_vm(program)
     vm.run_from(0)
-    assert plc_io.read_output(50) is True
+    assert io_sim.read_output(50) is True
 
 
 # --- Comentarios y líneas en blanco (bug: no compilaban) --------------------
@@ -444,17 +444,17 @@ def test_comment_on_its_own_line_compiles():
 SET_OUT(Y60, ON)
 """
     program = compile_source(src)
-    vm, plc_io = _make_vm(program)
+    vm, io_sim = _make_vm(program)
     vm.run_from(0)
-    assert plc_io.read_output(60) is True
+    assert io_sim.read_output(60) is True
 
 
 def test_blank_line_at_start_of_file_compiles():
     src = "\nSET_OUT(Y61, ON)\n"
     program = compile_source(src)
-    vm, plc_io = _make_vm(program)
+    vm, io_sim = _make_vm(program)
     vm.run_from(0)
-    assert plc_io.read_output(61) is True
+    assert io_sim.read_output(61) is True
 
 
 def test_blank_lines_and_comments_inside_proc_and_if():
@@ -484,19 +484,19 @@ ENDIF
 hacer()
 """
     program = compile_source(src)
-    vm, plc_io = _make_vm(program)
+    vm, io_sim = _make_vm(program)
     vm.run_from(0)
-    assert plc_io.read_output(62) is True
-    assert plc_io.read_output(63) is True
-    assert plc_io.read_output(64) is False
+    assert io_sim.read_output(62) is True
+    assert io_sim.read_output(63) is True
+    assert io_sim.read_output(64) is False
 
 
 def test_trailing_comment_on_a_statement_line_still_works():
     src = "SET_OUT(Y65, ON)   ; enciende la pinza\n"
     program = compile_source(src)
-    vm, plc_io = _make_vm(program)
+    vm, io_sim = _make_vm(program)
     vm.run_from(0)
-    assert plc_io.read_output(65) is True
+    assert io_sim.read_output(65) is True
 
 
 def test_file_with_only_comments_compiles_to_just_end():
@@ -508,9 +508,9 @@ def test_file_without_trailing_newline_compiles():
     """Es exactamente lo que pasa escribiendo en el editor de la GUI sin
     apretar Enter al final."""
     program = compile_source("SET_OUT(Y66, ON)")
-    vm, plc_io = _make_vm(program)
+    vm, io_sim = _make_vm(program)
     vm.run_from(0)
-    assert plc_io.read_output(66) is True
+    assert io_sim.read_output(66) is True
 
 
 def test_empty_source_compiles_to_just_end():

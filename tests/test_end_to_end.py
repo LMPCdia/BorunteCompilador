@@ -11,7 +11,7 @@ real se comporta igual (eso se valida aparte, ver docs/ARCHITECTURE.md).
 from comms.robot_client import BorunteRobotClient, Pose
 from comms.robot_simulator import SimulatedBorunteRobot
 from compiler.codegen import compile_source
-from runtime.plc_io_simulator import PlcIoSimulator
+from runtime.io_simulator import IoSimulator
 from runtime.vm import ReferenceVM
 
 PROGRAM = """POINT p_home = WORLD(0.0, 500.0, 300.0, 0.0, 0.0, 0.0)
@@ -33,10 +33,10 @@ def test_end_to_end_against_simulator():
     robot = BorunteRobotClient(host="fake", client=sim)
     robot.connect()
 
-    plc_io = PlcIoSimulator()
-    plc_io.set_input(10, True)  # X010 ya está activa antes de correr el programa
+    io_sim = IoSimulator()
+    io_sim.set_input(10, True)  # X010 ya está activa antes de correr el programa
 
-    vm = ReferenceVM(program, robot, plc_io)
+    vm = ReferenceVM(program, robot, io_sim)
     vm.run_from(0)
 
     # El programa termina en p_home
@@ -46,7 +46,7 @@ def test_end_to_end_against_simulator():
     assert abs(final_pose.c - 300.0) < 0.5
 
     # Y10 se prendió y se apagó, en ese orden
-    states = [state for (_, num, state) in plc_io.output_log if num == 10]
+    states = [state for (_, num, state) in io_sim.output_log if num == 10]
     assert states == [True, False], f"Secuencia de Y10 inesperada: {states}"
 
     print("\n--- bytecode generado ---")
@@ -60,9 +60,9 @@ def test_wait_in_times_out_if_input_never_arrives():
     sim = SimulatedBorunteRobot()
     robot = BorunteRobotClient(host="fake", client=sim)
     robot.connect()
-    plc_io = PlcIoSimulator()  # X099 nunca se activa
+    io_sim = IoSimulator()  # X099 nunca se activa
 
-    vm = ReferenceVM(program, robot, plc_io)
+    vm = ReferenceVM(program, robot, io_sim)
     import pytest
     from runtime.vm import VmError
     with pytest.raises(VmError):
