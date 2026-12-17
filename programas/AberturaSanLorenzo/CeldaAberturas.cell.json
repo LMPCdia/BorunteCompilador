@@ -1,0 +1,81 @@
+{
+  "model": "BRTIRUS1510A",
+  "collisions": true,
+  "margin_mm": 20.0,
+  "tool_mesh": "",
+  "tool_mount": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "tool_drive_id": "",
+  "robot_base": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "tools": {
+    "2": [
+      -29.484,
+      -28.675,
+      6.187,
+      136.53,
+      -16.497,
+      -106.272
+    ]
+  },
+  "frames": {
+    "1": [
+      600.15,
+      312.367,
+      455.096,
+      0.001,
+      -0.0,
+      91.008
+    ],
+    "3": [
+      543.225,
+      -375.494,
+      448.41,
+      1.673,
+      2.328,
+      179.965
+    ]
+  },
+  "objects": [
+    {
+      "name": "Mesa Izquierda",
+      "path": "Mesa San Lorenzo.stp",
+      "x": 9.369424552550466,
+      "y": -1070.6856359017977,
+      "z": 539.454704755037,
+      "rx": 86.83985730693281,
+      "ry": 0.5237266943762188,
+      "rz": 0.2570001697411609,
+      "color": "#4a90d9",
+      "workpiece": false,
+      "machined": false,
+      "drive_id": ""
+    },
+    {
+      "name": "Mesa Derecha (espejo)",
+      "path": "Mesa San Lorenzo DER (espejo).stl",
+      "x": 0.0,
+      "y": -50.0,
+      "z": 0.0,
+      "rx": 0.0,
+      "ry": 0.0,
+      "rz": 0.0,
+      "color": "#d98a4a",
+      "workpiece": false,
+      "machined": false,
+      "drive_id": ""
+    }
+  ]
+}
